@@ -17,7 +17,7 @@ public class ForwardedHeadersSetupTests
     public async Task Configure_IpDoProxy_UsaOHopConformeOLimiteEOProtocolo(int forwardLimit, string forwardedFor, string expectedIp)
     {
         var options = new ForwardedHeadersOptions();
-        ForwardedHeadersSetup.Configure(options, forwardLimit);
+        ForwardedHeadersSetup.Configure(options, forwardLimit, "X-Forwarded-For");
         HttpContext? seen = null;
         var middleware = new ForwardedHeadersMiddleware(
             context => { seen = context; return Task.CompletedTask; },
@@ -32,5 +32,25 @@ public class ForwardedHeadersSetupTests
 
         seen!.Connection.RemoteIpAddress.ShouldBe(IPAddress.Parse(expectedIp));
         seen.Request.Scheme.ShouldBe("https");
+    }
+
+    [Fact]
+    public async Task Configure_HeaderDaCloudflare_UsaOCfConnectingIpEIgnoraOXForwardedFor()
+    {
+        var options = new ForwardedHeadersOptions();
+        ForwardedHeadersSetup.Configure(options, 1, "CF-Connecting-IP");
+        HttpContext? seen = null;
+        var middleware = new ForwardedHeadersMiddleware(
+            context => { seen = context; return Task.CompletedTask; },
+            NullLoggerFactory.Instance,
+            Options.Create(options));
+        var context = new DefaultHttpContext();
+        context.Connection.RemoteIpAddress = IPAddress.Parse("10.0.0.1");
+        context.Request.Headers["CF-Connecting-IP"] = "203.0.113.7";
+        context.Request.Headers["X-Forwarded-For"] = "1.2.3.4, 172.70.0.9";
+
+        await middleware.Invoke(context);
+
+        seen!.Connection.RemoteIpAddress.ShouldBe(IPAddress.Parse("203.0.113.7"));
     }
 }
