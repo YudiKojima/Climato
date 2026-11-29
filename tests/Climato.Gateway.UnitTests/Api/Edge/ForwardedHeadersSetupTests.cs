@@ -11,12 +11,13 @@ namespace Climato.Gateway.UnitTests.Api.Edge;
 public class ForwardedHeadersSetupTests
 {
     [Theory]
-    [InlineData("203.0.113.7", "203.0.113.7")]
-    [InlineData("1.2.3.4, 203.0.113.7", "203.0.113.7")]
-    public async Task Configure_IpDoProxy_UsaOUltimoHopEOProtocolo(string forwardedFor, string expectedIp)
+    [InlineData(1, "203.0.113.7", "203.0.113.7")]
+    [InlineData(1, "1.2.3.4, 203.0.113.7", "203.0.113.7")]
+    [InlineData(2, "1.2.3.4, 203.0.113.7", "1.2.3.4")]
+    public async Task Configure_IpDoProxy_UsaOHopConformeOLimiteEOProtocolo(int forwardLimit, string forwardedFor, string expectedIp)
     {
         var options = new ForwardedHeadersOptions();
-        ForwardedHeadersSetup.Configure(options);
+        ForwardedHeadersSetup.Configure(options, forwardLimit);
         HttpContext? seen = null;
         var middleware = new ForwardedHeadersMiddleware(
             context => { seen = context; return Task.CompletedTask; },

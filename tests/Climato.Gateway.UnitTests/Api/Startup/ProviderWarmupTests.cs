@@ -51,6 +51,20 @@ public class ProviderWarmupTests
         handler.Calls.ShouldBe(2);
     }
 
+    [Fact]
+    public async Task WarmUpAsync_DesligandoNaEspera_PropagaOCancelamentoSemTentarDeNovo()
+    {
+        using var cts = new CancellationTokenSource();
+        var handler = new SequenceHandler(new HttpRequestException("fora"));
+        var warmup = CreateWarmup(handler);
+
+        var warming = warmup.WarmUpAsync(3, TimeSpan.FromMinutes(1), cts.Token);
+        await cts.CancelAsync();
+
+        await Should.ThrowAsync<OperationCanceledException>(() => warming);
+        handler.Calls.ShouldBe(1);
+    }
+
     private static ProviderWarmup CreateWarmup(HttpMessageHandler handler)
     {
         var factory = Substitute.For<IHttpClientFactory>();

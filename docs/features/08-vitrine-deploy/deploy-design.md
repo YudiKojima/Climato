@@ -30,7 +30,7 @@ Publicar uma demo de custo zero com link no README e transformar o README na vit
 
 ### 1. Infraestrutura (`render.yaml`)
 - `climato-gateway` e `climato-provider`: `runtime: docker`, plano `free`, `dockerfilePath`/`dockerContext` dos Dockerfiles atuais, `healthCheckPath: /health/live`, `PORT=8080`, `ASPNETCORE_ENVIRONMENT=Production`.
-- `climato-web`: Static Site, `buildCommand: npm ci && npm run build` em `web/`, `staticPublishPath: web/dist`, rewrite `/* → /index.html`, build vars `VITE_API_URL` (URL pública do Gateway) e `VITE_DEMO_ENABLED=true`.
+- `climato-web`: Static Site, `buildCommand: npm ci && npm run build` em `web/`, `rootDir: web` + `staticPublishPath: dist`, rewrite `/* → /index.html`, build vars `VITE_API_URL` (URL pública do Gateway) e `VITE_DEMO_ENABLED=true`.
 - Gateway: `Database__MigrateOnStartup=true`, `Demo__Enabled=true`, `Cors__AllowedOrigins__0` (URL do web), `Provider__BaseUrl` (URL pública do Provider), `ForwardedHeaders__Enabled=true`.
 - Segredos: `Jwt__SecretKey` com `generateValue: true`; a chave interna é gerada no Provider (`InternalApi__Key`, `generateValue: true`) e copiada para o Gateway (`Provider__ApiKey`, `fromService` + `envVarKey`); `ConnectionStrings__Climato` (Neon), `OpenWeather__ApiKey` e `Pexels__ApiKey` com `sync: false`, preenchidos no painel. Nada disso entra no repositório.
 - Provider sem `ConnectionStrings__Redis` → cache em memória.

@@ -1,4 +1,6 @@
 # Blueprint da demo pública (Render free + Neon). Passo a passo em docs/runbook.md, seção "Deploy (Render)".
+# As três URLs *.onrender.com (Provider__BaseUrl, Cors__AllowedOrigins__0, VITE_API_URL) supõem que os nomes dos
+# serviços estavam livres no Render; se a URL real tiver sufixo, corrigir as três.
 
 services:
   - type: web

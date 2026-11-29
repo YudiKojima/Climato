@@ -30,6 +30,30 @@ describe("useServerWarmup", () => {
     expect(result.current).toBe(false);
   });
 
+  it("não avisa antes do atraso", async () => {
+    pingServer.mockReturnValue(new Promise(() => {}));
+    const { result } = renderHook(() => useServerWarmup(3000));
+
+    await act(async () => vi.advanceTimersByTimeAsync(2999));
+
+    expect(result.current).toBe(false);
+  });
+
+  it("não atualiza o estado depois de desmontar", async () => {
+    let respond;
+    pingServer.mockReturnValue(new Promise((resolve) => { respond = resolve; }));
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { result, unmount } = renderHook(() => useServerWarmup(3000));
+
+    unmount();
+    await act(async () => vi.advanceTimersByTimeAsync(5000));
+    await act(async () => respond());
+
+    expect(result.current).toBe(false);
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
   it("some o aviso quando o ping falha", async () => {
     let fail;
     pingServer.mockReturnValue(new Promise((_, reject) => { fail = reject; }));

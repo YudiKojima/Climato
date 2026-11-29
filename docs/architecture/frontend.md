@@ -18,7 +18,7 @@ web/src/
 ├── pages/           ← páginas finas: compõem componentes e chamam hooks
 ├── components/      ← reutilizáveis, cada um com seu .module.css quando precisar
 ├── hooks/           ← useAsync, useCities, useFavorites, useWeather, useForecast, useCitySearch, useApiFeedback, useServerWarmup
-├── services/        ← client.js (axios) + auth.js, cities.js, weather.js, locations.js, errors.js, session.js
+├── services/        ← client.js (axios) + auth.js, cities.js, weather.js, locations.js, errors.js, session.js, health.js
 ├── theme/           ← tokens.js (claro/escuro), ThemeProvider/ThemeContext, themeStorage.js
 ├── utils/           ← funções puras (formatTime, formatWeekday, weatherIconUrl)
 ├── test/setup.js    ← jest-dom, matchMedia, limpeza entre testes

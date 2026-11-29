@@ -78,7 +78,8 @@ public static class DependencyInjection
         services.AddAuthorization();
         services.AddHostedService<ProviderWarmup>();
         services.AddGatewayRateLimiting();
-        services.Configure<ForwardedHeadersOptions>(ForwardedHeadersSetup.Configure);
+        services.Configure<ForwardedHeadersOptions>(options =>
+            ForwardedHeadersSetup.Configure(options, configuration.GetValue(ForwardedHeadersSetup.ForwardLimitKey, 1)));
 
         return services;
     }
