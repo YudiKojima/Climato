@@ -23,6 +23,10 @@ services:
         sync: false
       - key: Pexels__ApiKey
         sync: false
+      - key: Pexels__AttemptTimeoutSeconds
+        value: "6"
+      - key: Pexels__TotalTimeoutSeconds
+        value: "6"
 
   - type: web
     name: climato-gateway

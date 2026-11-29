@@ -179,4 +179,5 @@ A demo pública roda no plano gratuito do **Render** (Gateway e Provider em Dock
 - IP real do visitante: o Gateway lê `CF-Connecting-IP` (`ForwardedHeaders__ForwardedForHeaderName` no `render.yaml`), escrito pela Cloudflare que fica na frente do Render. O `X-Forwarded-For` do Render não serve: ele só acrescenta IPs de borda, que mudam a cada requisição. Se o limite de login parar de segurar (11 logins seguidos sem 429), conferir esse header.
 - Sem rede privada: o Gateway chama o Provider pela URL pública com o header `X-Internal-Key`; chamada direta ao Provider sem a chave → 401.
 - O cache do Provider é em memória (sem Redis) e se perde quando o serviço dorme.
+- A Pexels demora a responder ao handshake TLS vindo do Render (no local responde em < 1 s); por isso o `render.yaml` usa `Pexels__AttemptTimeoutSeconds=6` e `Pexels__TotalTimeoutSeconds=6` (uma tentativa de 6 s). Se mesmo assim a foto não vier (log "Falha ao buscar a imagem de … no Pexels"), a Pexels está recusando o IP do Render: o clima segue sem foto.
 - Neon free: 100 horas de computação e 1 GB por projeto; o banco também suspende e acorda sozinho.
