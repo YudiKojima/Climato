@@ -32,12 +32,13 @@
 **Interfaces:**
 - Produces: `ForwardedHeadersSetup.EnabledKey = "ForwardedHeaders:Enabled"`, `ForwardedHeadersSetup.Configure(ForwardedHeadersOptions)`.
 
-- [ ] **Step 1: Teste vermelho**
+- [x] **Step 1: Teste vermelho**
 
 ```csharp
 using System.Net;
 using Climato.Gateway.Api.Edge;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -73,11 +74,12 @@ public class ForwardedHeadersSetupTests
 
 (O segundo caso é o cliente forjando `X-Forwarded-For: 1.2.3.4`: o proxy acrescenta o IP real à direita e só ele é usado.)
 
-- [ ] **Step 2: Rodar e ver falhar** — `dotnet test --solution Climato.slnx` → erro de compilação (`ForwardedHeadersSetup`). Depois de criar a classe vazia, o teste falha porque o padrão só confia em loopback (`10.0.0.1` é ignorado).
+- [x] **Step 2: Rodar e ver falhar** — `dotnet test --solution Climato.slnx` → erro de compilação (`ForwardedHeadersSetup`). Depois de criar a classe vazia, o teste falha porque o padrão só confia em loopback (`10.0.0.1` é ignorado).
 
-- [ ] **Step 3: Implementação**
+- [x] **Step 3: Implementação**
 
 ```csharp
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.HttpOverrides;
 
 namespace Climato.Gateway.Api.Edge;
@@ -110,11 +112,11 @@ if (app.Configuration.GetValue<bool>(ForwardedHeadersSetup.EnabledKey))
 
 `appsettings.json`: `"ForwardedHeaders": { "Enabled": false }`.
 
-- [ ] **Step 4: Rodar e ver passar** — `dotnet test --solution Climato.slnx`.
+- [x] **Step 4: Rodar e ver passar** — `dotnet test --solution Climato.slnx`.
 
-- [ ] **Step 5: Conferência manual** — Gateway com `ForwardedHeaders__Enabled=true`: 11 logins com `-H "X-Forwarded-For: 198.51.100.1"` → 429 no 11º; mais um com `198.51.100.2` → 401 (outro IP, outro limite). Sem a flag, o header é ignorado (429 nos dois).
+- [x] **Step 5: Conferência manual** — Gateway com `ForwardedHeaders__Enabled=true`: 11 logins com `-H "X-Forwarded-For: 198.51.100.1"` → 429 no 11º; mais um com `198.51.100.2` → 401 (outro IP, outro limite). Sem a flag, o header é ignorado (429 nos dois).
 
-- [ ] **Step 6: `/revisar-padrao` e commit** — `git commit -m "Usa o IP real do proxy no Gateway com ForwardedHeaders"`.
+- [x] **Step 6: `/revisar-padrao` e commit** — `git commit -m "Usa o IP real do proxy no Gateway com ForwardedHeaders"`.
 
 ---
 

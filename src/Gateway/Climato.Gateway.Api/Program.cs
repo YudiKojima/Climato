@@ -1,4 +1,5 @@
 using Climato.Gateway.Api;
+using Climato.Gateway.Api.Edge;
 using Climato.Gateway.Api.Observability;
 using Climato.Gateway.Application;
 using Climato.Gateway.Infrastructure;
@@ -29,6 +30,11 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
+}
+
+if (app.Configuration.GetValue<bool>(ForwardedHeadersSetup.EnabledKey))
+{
+    app.UseForwardedHeaders();
 }
 
 app.UseSerilogRequestLogging(options => options.GetLevel = RequestLogLevel.Get);

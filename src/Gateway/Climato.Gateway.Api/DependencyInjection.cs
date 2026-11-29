@@ -1,4 +1,5 @@
 using System.Text;
+using Climato.Gateway.Api.Edge;
 using Climato.Gateway.Api.Errors;
 using Climato.Gateway.Api.Filters;
 using Climato.Gateway.Api.Observability;
@@ -75,6 +76,7 @@ public static class DependencyInjection
 
         services.AddAuthorization();
         services.AddGatewayRateLimiting();
+        services.Configure<ForwardedHeadersOptions>(ForwardedHeadersSetup.Configure);
 
         return services;
     }
