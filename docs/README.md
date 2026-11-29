@@ -7,6 +7,7 @@
 | [`architecture/decisions/`](architecture/decisions/) | ADRs — uma decisão arquitetural por arquivo | Criado na decisão; nunca editado, só substituído |
 | [`architecture/review-checklist.md`](architecture/review-checklist.md) | Regras de revisão aplicadas por `/revisar-padrao` | Vivo — linha nova a cada padrão novo |
 | [`runbook.md`](runbook.md) | Como subir banco, serviços e web localmente | Vivo |
+| [`roteiro-de-testes.md`](roteiro-de-testes.md) | Casos de teste manuais de tudo o que o app faz, com passos e resultado esperado, e o roteiro rápido pós-deploy | Vivo — caso novo ou alterado no mesmo PR da mudança |
 | [`features/`](features/) | Uma pasta por fase: `design.md` (o quê e por quê) + `plan.md` (passo a passo) | Congelado após a entrega da fase |
 | [`assets/`](assets/) | Diagramas e capturas de tela usados no README e nos docs | Referência |
 

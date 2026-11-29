@@ -144,7 +144,7 @@ O primeiro roda os testes unitários de `tests/` (sem banco, Docker ou chaves); 
 
 ## 7. Verificação antes de PR
 
-Comandos na seção [Verificação do CLAUDE.md](../CLAUDE.md#verificação).
+Comandos na seção [Verificação do CLAUDE.md](../CLAUDE.md#verificação). Para conferir o comportamento à mão (telas, API, compose), use o [roteiro de testes](roteiro-de-testes.md): as seções afetadas pela mudança ou o roteiro rápido.
 
 ## 8. CI e proteção do `master`
 
