@@ -135,7 +135,7 @@ if (app.Configuration.GetValue<bool>(ForwardedHeadersSetup.EnabledKey))
 **Interfaces:**
 - Produces: header `X-Internal-Key`; Provider `InternalApiOptions { string? Key }` (seção `InternalApi`); Gateway `ProviderOptions.ApiKey` (`Provider:ApiKey`), `ProviderOptions.ApiKeyHeader = "X-Internal-Key"`, `ProviderHttpClientSetup.Configure(HttpClient, ProviderOptions)`.
 
-- [ ] **Step 1: Testes vermelhos do Provider**
+- [x] **Step 1: Testes vermelhos do Provider**
 
 ```csharp
 using Climato.Provider.Api.Security;
@@ -196,9 +196,9 @@ public class InternalApiKeyMiddlewareTests
 }
 ```
 
-- [ ] **Step 2: Rodar e ver falhar** — erro de compilação.
+- [x] **Step 2: Rodar e ver falhar** — erro de compilação.
 
-- [ ] **Step 3: Implementação do Provider**
+- [x] **Step 3: Implementação do Provider**
 
 `InternalApiOptions.cs`:
 
@@ -278,7 +278,7 @@ services.AddOptions<InternalApiOptions>()
 
 `Program.cs` do Provider: `app.UseMiddleware<InternalApiKeyMiddleware>();` depois de `UseHttpsRedirection`, antes de `MapControllers`.
 
-- [ ] **Step 4: Testes vermelhos do Gateway**
+- [x] **Step 4: Testes vermelhos do Gateway**
 
 ```csharp
 using Climato.Gateway.Application.Options;
@@ -312,9 +312,9 @@ public class ProviderHttpClientSetupTests
 }
 ```
 
-- [ ] **Step 5: Rodar e ver falhar** — erro de compilação.
+- [x] **Step 5: Rodar e ver falhar** — erro de compilação.
 
-- [ ] **Step 6: Implementação do Gateway**
+- [x] **Step 6: Implementação do Gateway**
 
 `ProviderOptions`: `public const string ApiKeyHeader = "X-Internal-Key";` e `public string? ApiKey { get; init; }`; no registro, `.Validate(o => string.IsNullOrEmpty(o.ApiKey) || o.ApiKey.Length >= 32, "Provider:ApiKey deve ter pelo menos 32 caracteres.")`.
 
@@ -345,12 +345,12 @@ public static class ProviderHttpClientSetup
 
 Run: `dotnet test --solution Climato.slnx` → verdes.
 
-- [ ] **Step 7: Conferência manual**
+- [x] **Step 7: Conferência manual**
   - Ambiente `dotnet run` com `InternalApi__Key` no Provider e `Provider__ApiKey` igual no Gateway: Home e detalhe funcionam; `curl -sk "https://localhost:7002/weathers?cityName=Lima"` → 401 "Chave interna inválida."; `/health/ready` do Provider → 200.
   - Gateway com chave diferente: consulta de clima → 503.
   - Sem chave nos dois: tudo como antes.
 
-- [ ] **Step 8: `/revisar-padrao` e commit** — `git commit -m "Exige chave interna nas chamadas do Gateway ao Provider"`.
+- [x] **Step 8: `/revisar-padrao` e commit** — `git commit -m "Exige chave interna nas chamadas do Gateway ao Provider"`.
 
 ---
 
