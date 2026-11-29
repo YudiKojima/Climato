@@ -43,14 +43,14 @@ services:
       - key: Jwt__SecretKey
         generateValue: true
       - key: Provider__BaseUrl
-        value: https://climato-provider.onrender.com/
+        value: https://climato-provider-2p5g.onrender.com/
       - key: Provider__ApiKey
         fromService:
           type: web
           name: climato-provider
           envVarKey: InternalApi__Key
       - key: Cors__AllowedOrigins__0
-        value: https://climato-web.onrender.com
+        value: https://climato-web-2p5g.onrender.com
       - key: Database__MigrateOnStartup
         value: "true"
       - key: Demo__Enabled
@@ -71,6 +71,6 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        value: https://climato-gateway.onrender.com
+        value: https://climato-gateway-2p5g.onrender.com
       - key: VITE_DEMO_ENABLED
         value: "true"
