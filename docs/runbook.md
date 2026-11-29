@@ -154,7 +154,7 @@ O workflow `.github/workflows/ci.yml` roda em todo PR e push no `master`: **Back
 
 ## 9. Deploy (Render)
 
-A demo pública roda no plano gratuito do **Render** (Gateway e Provider em Docker, web como Static Site) com o Postgres no **Neon**. Tudo está descrito no [`render.yaml`](../render.yaml) (Blueprint); nenhum segredo fica no repositório. Decisão: [`deploy-design.md`](features/08-vitrine-deploy/deploy-design.md).
+A demo pública roda no plano gratuito do **Render** (Gateway e Provider em Docker, web como Static Site) com o Postgres no **Neon**. Tudo está descrito no [`render.yaml`](../render.yaml) (Blueprint); nenhum segredo fica no repositório. Decisão: [ADR 0007](architecture/decisions/0007-deploy-render-neon.md) e [`deploy-design.md`](features/08-vitrine-deploy/deploy-design.md).
 
 **Primeira publicação (uma vez):**
 

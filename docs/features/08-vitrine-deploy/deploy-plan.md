@@ -742,16 +742,16 @@ PR 1 (Tasks 1–4) → CI verde → merge no `master` (o usuário). A Fase 08 **
 
 Feita junto com o usuário; nenhuma conta ou chave é criada ou digitada pela implementação.
 
-- [ ] **Step 1 (usuário):** Neon — criar o projeto em AWS `us-west-2` e copiar a connection string **direta**.
-- [ ] **Step 2 (usuário):** Render — New → Blueprint → repositório `YudiKojima/Climato`, branch `master` → preencher `ConnectionStrings__Climato` (formato Npgsql, runbook), `OpenWeather__ApiKey` e `Pexels__ApiKey` → Apply.
-- [ ] **Step 3:** conferir as URLs que o Render deu aos três serviços; se diferirem das do `render.yaml`, corrigir as três (`Provider__BaseUrl`, `Cors__AllowedOrigins__0`, `VITE_API_URL`), commitar `Corrige as URLs do Render no Blueprint` e redeployar.
-- [ ] **Step 4: Conferência** (registrar resultados nas notas de execução):
-  - `curl https://climato-gateway.onrender.com/health/ready` → 200 `Healthy`.
-  - `curl "https://climato-provider.onrender.com/weathers?cityName=Lima"` → 401 "Chave interna inválida.".
+- [x] **Step 1 (usuário):** Neon — criar o projeto em AWS `us-west-2` (feito em `us-east-2`, ver notas de execução) e copiar a connection string **direta**.
+- [x] **Step 2 (usuário):** Render — New → Blueprint → repositório `YudiKojima/Climato`, branch `master` → preencher `ConnectionStrings__Climato` (formato Npgsql, runbook), `OpenWeather__ApiKey` e `Pexels__ApiKey` → Apply.
+- [x] **Step 3:** conferir as URLs que o Render deu aos três serviços; se diferirem das do `render.yaml`, corrigir as três (`Provider__BaseUrl`, `Cors__AllowedOrigins__0`, `VITE_API_URL`), commitar `Corrige as URLs do Render no Blueprint` e redeployar.
+- [x] **Step 4: Conferência** (registrar resultados nas notas de execução):
+  - `curl https://climato-gateway-2p5g.onrender.com/health/ready` → 200 `Healthy`.
+  - `curl "https://climato-provider-2p5g.onrender.com/weathers?cityName=Lima"` → 401 "Chave interna inválida.".
   - Roteiro rápido do [roteiro de testes](../../roteiro-de-testes.md#r-roteiro-rápido-smoke-test) na URL do web.
   - IP real: esgotar o LIM-01 (11 logins → 429) a partir desta máquina e, em seguida, logar de outra rede (ex.: celular no 4G). Se o celular também receber 429, a entrada mais à direita do `X-Forwarded-For` é um nó de borda do Render, não o cliente: ajustar `ForwardedHeaders__ForwardLimit` no painel (2, depois conferir de novo) e registrar o valor final nas notas e no `backend.md`.
   - Cold start: deixar tudo parado > 15 min, abrir o login → aviso "Acordando o servidor…", login funciona e a primeira consulta de clima responde.
-  - CORS: `curl -i -X OPTIONS https://climato-gateway.onrender.com/cities -H "Origin: https://malicioso.example" -H "Access-Control-Request-Method: GET"` sem `Access-Control-Allow-Origin`.
+  - CORS: `curl -i -X OPTIONS https://climato-gateway-2p5g.onrender.com/cities -H "Origin: https://malicioso.example" -H "Access-Control-Request-Method: GET"` sem `Access-Control-Allow-Origin`.
 
 ---
 
@@ -761,12 +761,12 @@ Feita junto com o usuário; nenhuma conta ou chave é criada ou digitada pela im
 - Create: `docs/assets/screenshots/01-demo-fluxo.gif`, `docs/architecture/decisions/0007-deploy-render-neon.md`
 - Modify: `README.md`, `docs/architecture/decisions/0003-deploy-gratuito.md` (só o status), `docs/architecture/decisions/README.md`, `docs/architecture/system-design.md`, `docs/roteiro-de-testes.md`, `docs/project-overview.md`, `docs/features/00-roteiro-portfolio/auditoria-inicial.md`, este plano
 
-- [ ] **Step 1: GIF** — com a demo no ar e a extensão Claude in Chrome conectada: gravar (gif_creator) login com "Entrar como demonstração" → busca "Lisboa" → detalhe com foto e previsão → alternar tema; salvar em `docs/assets/screenshots/01-demo-fluxo.gif` (alvo < 5 MB); o usuário aprova antes do commit.
-- [ ] **Step 2: ADR 0007** — "Deploy da demo no Render free + Neon": contexto (ADR 0003 deixava a escolha para a Fase 08), decisão (tabela de decisões do design), alternativas (Fly.io sem plano grátis, Cloud Run/Azure com cartão, Upstash, Vercel, ping externo), consequências (cold start e aquecimento, Provider público com chave interna, 750 h/mês). ADR 0003 → `Status: Substituído por 0007` (único campo alterado); índice do README dos ADRs atualizado.
-- [ ] **Step 3: README** — pitch; badge do CI; **link da demo** + "Entrar como demonstração" + avisos (dados compartilhados, primeira visita lenta); GIF; diagrama Mermaid do deploy; destaques técnicos com links (BFF + anticorrupção, resiliência e 503 rápido, cache, rate limit, JWT, observabilidade, testes + roteiro de testes, CI/CD); stack; como rodar (compose e runbook); próximos passos (backlog).
-- [ ] **Step 4: Demais docs** — `system-design.md` com a arquitetura publicada (Render + Neon, chave interna, aquecimento); seção "Deploy" do `roteiro-de-testes.md` com os casos da Task 5 (DEP-01…); `project-overview.md`: Fase 08 `✅ Concluída (AAAA-MM-DD)` com a 08b, Estado Atual com a demo, remover as pendências `[Fase 08] ForwardedHeaders` e a das duplicatas antigas (banco de produção nasce vazio); auditoria com A26 resolvida; nova pendência `[Backlog]`: aviso de cold start só no `SignIn` (o `SignUp` e quem já tem sessão abrindo `/p` não veem o aviso).
-- [ ] **Step 5: Verificação completa** (seção Verificação do `CLAUDE.md`) e notas de execução no fim deste plano.
-- [ ] **Step 6: `/revisar-padrao`, `/requesting-code-review` e commit final**
+- [x] **Step 1: GIF** — com a demo no ar e a extensão Claude in Chrome conectada: gravar (gif_creator) login com "Entrar como demonstração" → busca "Lisboa" → detalhe com foto e previsão → alternar tema; salvar em `docs/assets/screenshots/01-demo-fluxo.gif` (alvo < 5 MB); o usuário aprova antes do commit.
+- [x] **Step 2: ADR 0007** — "Deploy da demo no Render free + Neon": contexto (ADR 0003 deixava a escolha para a Fase 08), decisão (tabela de decisões do design), alternativas (Fly.io sem plano grátis, Cloud Run/Azure com cartão, Upstash, Vercel, ping externo), consequências (cold start e aquecimento, Provider público com chave interna, 750 h/mês). ADR 0003 → `Status: Substituído por 0007` (único campo alterado); índice do README dos ADRs atualizado.
+- [x] **Step 3: README** — pitch; badge do CI; **link da demo** + "Entrar como demonstração" + avisos (dados compartilhados, primeira visita lenta); GIF; diagrama Mermaid do deploy; destaques técnicos com links (BFF + anticorrupção, resiliência e 503 rápido, cache, rate limit, JWT, observabilidade, testes + roteiro de testes, CI/CD); stack; como rodar (compose e runbook); próximos passos (backlog).
+- [x] **Step 4: Demais docs** — `system-design.md` com a arquitetura publicada (Render + Neon, chave interna, aquecimento); seção "Deploy" do `roteiro-de-testes.md` com os casos da Task 5 (DEP-01…); `project-overview.md`: Fase 08 `✅ Concluída (AAAA-MM-DD)` com a 08b, Estado Atual com a demo, remover as pendências `[Fase 08] ForwardedHeaders` e a das duplicatas antigas (banco de produção nasce vazio); auditoria com A26 resolvida; nova pendência `[Backlog]`: aviso de cold start só no `SignIn` (o `SignUp` e quem já tem sessão abrindo `/p` não veem o aviso).
+- [x] **Step 5: Verificação completa** (seção Verificação do `CLAUDE.md`) e notas de execução no fim deste plano.
+- [x] **Step 6: `/revisar-padrao`, `/requesting-code-review` e commit final**
 
 ```bash
 git add README.md docs
@@ -774,3 +774,24 @@ git commit -m "Publica a vitrine do Climato e fecha a Fase 08"
 ```
 
 PR 2 → CI verde → merge.
+
+---
+
+## Notas de execução (2026-11-29)
+
+**Desvios e correções durante a publicação** (cada um num PR curto, mergeado antes do seguinte)
+- **Região (#20):** o projeto do Neon ficou em AWS us-east-2; os serviços foram para `region: ohio` no `render.yaml`, antes do Apply (a região não muda depois de criado).
+- **Connection string do Neon:** formato Npgsql (`Host=…;Database=…;Username=…;Password=…;SSL Mode=Require;GSS Encryption Mode=Disable`), host sem `-pooler`. O `GSS Encryption Mode=Disable` evita a tentativa de Kerberos (a imagem `aspnet` não tem `libgssapi_krb5`). Documentado no runbook.
+- **URLs com sufixo (#21):** os nomes `climato-*` já existiam no Render; as URLs reais têm `-2p5g` e foram corrigidas nas três referências do `render.yaml`.
+- **IP real (#22):** com `X-Forwarded-For` + `ForwardLimit = 1`, 11 logins seguidos não deram 429 — o Render fica atrás da Cloudflare e só acrescenta entradas ao `X-Forwarded-For`, a última é um IP de borda que muda a cada requisição. O Gateway passou a ler o header configurável `ForwardedHeaders:ForwardedForHeaderName`, `CF-Connecting-IP` no Render.
+- **Pexels (#23):** a foto não vinha — o handshake TLS com a Pexels a partir do Render passava de 2 s (chave correta; localmente < 1 s). Timeouts da Pexels configuráveis (`Pexels:AttemptTimeoutSeconds`/`TotalTimeoutSeconds`, 1–6 s, padrão 2/5) e 6 s/6 s no Render, dentro do orçamento (2 × 9 s + 6 s < 25 s). Depois do deploy: primeira consulta ~4 s, seguintes < 1 s.
+- **ADR:** o 0003 ficou `Substituído por 0007` (só o status mudou); o 0007 registra as escolhas finais.
+
+**Conferido na demo publicada** (`https://climato-web-2p5g.onrender.com`)
+- Gateway `ready` 200; Provider direto sem chave → 401 "Chave interna inválida."; `health/live` do Provider 200.
+- CORS: só a origem do web; web chamando o Gateway `-2p5g`; rota direta `/p/favorites` 200.
+- Roteiro rápido: entrar como demonstração (4 cidades, temperatura nos cards), busca "Recife" (5 resultados com estado), detalhe de Porto com foto, 9 métricas e previsão de 5 dias, favoritar e ver em Favoritos, tema claro salvo, sair → `/signin`.
+- Rate limit: 10× 401 e o 11º 429 (depois do #22); `traceparent` do cliente ignorado.
+- Pendentes de conferência humana: login de outra rede logo após esgotar o limite (DEP-03) e cold start real após 15 min (DEP-07).
+
+**Verificação final:** `dotnet test` 146/146, `npm test` 56/56 (o restante da verificação no PR).
