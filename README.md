@@ -13,6 +13,8 @@ Projeto criado na faculdade para praticar microsserviços e evoluído, fase a fa
 - Roda no plano gratuito do Render: depois de ~15 min sem uso os serviços dormem, e a **primeira visita pode levar até 1 minuto** (a tela avisa "Acordando o servidor…").
 - Os dados da conta de demonstração são **compartilhados** entre visitantes.
 
+![Entrar como demonstração, buscar Florianópolis, ver o clima com foto e a previsão de 5 dias e trocar para o tema claro](docs/assets/screenshots/01-demo-fluxo.gif)
+
 ## Arquitetura
 
 ```mermaid
