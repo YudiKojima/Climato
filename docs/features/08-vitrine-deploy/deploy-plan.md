@@ -369,7 +369,7 @@ Run: `dotnet test --solution Climato.slnx` → verdes.
 
 (`BackgroundService` fica na Api: a Infrastructure não referencia `Microsoft.Extensions.Hosting`.)
 
-- [ ] **Step 1: Testes vermelhos do Gateway**
+- [x] **Step 1: Testes vermelhos do Gateway**
 
 ```csharp
 using System.Net;
@@ -438,9 +438,9 @@ public class ProviderWarmupTests
 }
 ```
 
-- [ ] **Step 2: Rodar e ver falhar** — erro de compilação.
+- [x] **Step 2: Rodar e ver falhar** — erro de compilação.
 
-- [ ] **Step 3: Implementação do Gateway**
+- [x] **Step 3: Implementação do Gateway**
 
 ```csharp
 using Climato.Gateway.Infrastructure.Http;
@@ -501,7 +501,7 @@ public sealed class ProviderWarmup : BackgroundService
 
 `AddGatewayApi`: `services.AddHostedService<ProviderWarmup>();`. Run: `dotnet test --solution Climato.slnx` → verdes.
 
-- [ ] **Step 4: Web — testes vermelhos**
+- [x] **Step 4: Web — testes vermelhos**
 
 `web/src/services/health.test.js`:
 
@@ -573,7 +573,7 @@ describe("useServerWarmup", () => {
 
 Run: `npm --prefix web test` → FAIL.
 
-- [ ] **Step 5: Web — implementação**
+- [x] **Step 5: Web — implementação**
 
 `services/health.js`:
 
@@ -631,11 +631,11 @@ export default function useServerWarmup(delayMs = 3000) {
 
 Run: `npm --prefix web test`, `npm --prefix web run lint` → verdes.
 
-- [ ] **Step 6: Conferência manual**
+- [x] **Step 6: Conferência manual**
   - Web com o Gateway parado: o aviso aparece em ~3 s; subir o Gateway → o aviso some sozinho.
   - Gateway subindo com o Provider parado: log `Warning` do aquecimento depois das tentativas, sem derrubar o Gateway; com o Provider no ar: `Information` na primeira tentativa.
 
-- [ ] **Step 7: `/revisar-padrao` e commit** — `git commit -m "Acorda o Gateway no login e o Provider na subida do Gateway"`.
+- [x] **Step 7: `/revisar-padrao` e commit** — `git commit -m "Acorda o Gateway no login e o Provider na subida do Gateway"`.
 
 ---
 
