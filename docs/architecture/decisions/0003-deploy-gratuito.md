@@ -1,7 +1,7 @@
 # 0003 — Docker Compose local + deploy público em camadas gratuitas
 
 **Data:** 2026-10-16
-**Status:** Aceito
+**Status:** Substituído por 0007 (escolha das plataformas da demo pública)
 **Fase:** 00-roteiro-portfolio
 
 ## Contexto

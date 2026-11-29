@@ -28,13 +28,13 @@ Definido no [`CLAUDE.md`](../CLAUDE.md): brainstorming → `design.md` → `plan
 
 ---
 
-## Estado Atual (2026-11-08, após a Fase 08a)
+## Estado Atual (2026-11-29, após a Fase 08)
 
-**Funciona:** cadastro e login com senha em hash e JWT, cada usuário vê só os próprios dados, erros em ProblemDetails, busca de clima atual com imagem da cidade, histórico de cidades por usuário, favoritar/desfavoritar, remover cidade, erros distintos para cidade inexistente (404) e serviço indisponível (503), cache de clima e health checks, busca de cidades com lista de resultados, previsão de 5 dias com gráfico, temperatura nos cards e nomes de cidade em português, testes unitários nos dois serviços, `docker compose up` com os cinco serviços e CI em todo PR, logs JSON com correlation ID (TraceId) e traces OpenTelemetry no Jaeger (profile `observability`), web com tema próprio claro/escuro, layout responsivo, skeletons, estados vazio/erro com o código do erro e testes de lógica (Vitest), rate limiting no Gateway (auth por IP, API por usuário), usuário de demonstração com botão no login, consulta de clima sem efeito colateral (histórico via `POST /cities`), cards sem foto da Pexels, 400 em português, `traceparent` do cliente ignorado e 503 em até 5 s com o Provider fora.
+**Funciona:** cadastro e login com senha em hash e JWT, cada usuário vê só os próprios dados, erros em ProblemDetails, busca de clima atual com imagem da cidade, histórico de cidades por usuário, favoritar/desfavoritar, remover cidade, erros distintos para cidade inexistente (404) e serviço indisponível (503), cache de clima e health checks, busca de cidades com lista de resultados, previsão de 5 dias com gráfico, temperatura nos cards e nomes de cidade em português, testes unitários nos dois serviços, `docker compose up` com os cinco serviços e CI em todo PR, logs JSON com correlation ID (TraceId) e traces OpenTelemetry no Jaeger (profile `observability`), web com tema próprio claro/escuro, layout responsivo, skeletons, estados vazio/erro com o código do erro e testes de lógica (Vitest), rate limiting no Gateway (auth por IP, API por usuário), usuário de demonstração com botão no login, consulta de clima sem efeito colateral (histórico via `POST /cities`), cards sem foto da Pexels, 400 em português, `traceparent` do cliente ignorado e 503 em até 5 s com o Provider fora; demo pública em https://climato-web-2p5g.onrender.com (Render free + Neon) com chave interna entre os serviços, IP real no rate limit e aviso de cold start no login.
 
-**Não há:** testes de integração, métricas, deploy (Fase 08b).
+**Não há:** testes de integração, métricas.
 
-**Stack:** .NET 10 · ASP.NET Core Web API · EF Core 10 + Npgsql · Mapster · OpenAPI + Scalar · Microsoft.Extensions.Http.Resilience · IDistributedCache (Redis opcional) · React 19 · Vite 6 · Ant Design 5 · Recharts · axios · Vitest · Testing Library · xUnit v3 · Shouldly · NSubstitute · Docker · Docker Compose · nginx · GitHub Actions · Serilog · OpenTelemetry · Jaeger.
+**Stack:** .NET 10 · ASP.NET Core Web API · EF Core 10 + Npgsql · Mapster · OpenAPI + Scalar · Microsoft.Extensions.Http.Resilience · IDistributedCache (Redis opcional) · React 19 · Vite 6 · Ant Design 5 · Recharts · axios · Vitest · Testing Library · xUnit v3 · Shouldly · NSubstitute · Docker · Docker Compose · nginx · GitHub Actions · Serilog · OpenTelemetry · Jaeger · Render · Neon.
 
 ---
 
@@ -83,12 +83,12 @@ Dividida em dois blocos:
 
 Auditoria: A27 (resolvida na 07a).
 
-#### Fase 08 — Vitrine e deploy
+#### Fase 08 — Vitrine e deploy ✅ Concluída (2026-11-29)
 Dividida em dois blocos:
 - **08a — Endurecimento** ✅ (2026-11-08): `GET /weathers` só lê e o histórico vem do `POST /cities`; cards com `?image=false`, sem Pexels; rate limiting (auth por IP, API por usuário); usuário de demonstração (`POST /auth/demo` e botão no login); 400 em português; `traceparent` do cliente ignorado; conexão com o Provider limitada (503 em ≤ 5 s) e health check do Provider com 5 s. [Design](features/08-vitrine-deploy/endurecimento-design.md) · [Plano](features/08-vitrine-deploy/endurecimento-plan.md)
-- **08b — Deploy e vitrine** (pendente): deploy gratuito, `ForwardedHeaders`, README de portfólio, GIF, diagrama.
+- **08b — Deploy e vitrine** ✅ (2026-11-29): demo pública no Render free + Neon (Blueprint `render.yaml`, deploy só com CI verde), `ForwardedHeaders` com `CF-Connecting-IP`, chave interna Gateway → Provider, aquecimento contra cold start, timeouts da Pexels configuráveis, README de portfólio com GIF e diagrama, ADR 0007. [Design](features/08-vitrine-deploy/deploy-design.md) · [Plano](features/08-vitrine-deploy/deploy-plan.md)
 
-Auditoria: A26 (fica para a 08b).
+Auditoria: A26 (resolvida na 08b).
 
 ---
 
@@ -108,8 +108,7 @@ Itens descobertos durante as fases que não pertencem ao escopo delas. Formato: 
 - [Backlog] Teste de integração (junto do [`integracao-plan.md`](features/04-testes/integracao-plan.md)) garantindo que o `traceId` do JSON de erro é o TraceId puro e igual ao `X-Correlation-ID` (hoje só `ProblemDetailsTraceId.Apply` é testado isolado)
 - [Backlog] Testes de componentes do web (render de telas com Testing Library)
 - [Backlog] Homônimos ("Springfield"): a busca mostra estado/país, mas clima e previsão usam a primeira cidade do geocoding — identificar por coordenadas exige mudar contrato, URL e entidade City
-- [Fase 08] `ForwardedHeaders` no Gateway atrás do proxy da hospedagem: sem ele o rate limit por IP vê só o IP do proxy e todos os visitantes dividem o mesmo limite
 - [Backlog] Health check de Redis do Provider não respeita o timeout de 3 s logo depois que o Redis trava (checks de 4–8 s nos primeiros segundos, `RedisTimeoutException` do StackExchange.Redis): nesse intervalo o check do Gateway (client de 4 s) cai em timeout e o `ready` dele vira Unhealthy; em regime fica `Degraded`/`Healthy` em ~3 s — avaliar `syncTimeout`/`asyncTimeout` curtos na connection string do check ou check próprio com `PingAsync` + `WaitAsync`
-- [Backlog] Limpar duplicatas do histórico gravadas antes da 08a (nomes em inglês de antes da 07b e linhas criadas pelos cards) antes de abrir o deploy público
 - [Backlog] Demo: dois `POST /auth/demo` simultâneos com o usuário ausente → o segundo bate no e-mail único e recebe 409; usuário e cidades iniciais são gravados em `SaveChanges` separados — capturar o conflito e reler o usuário, gravar tudo numa transação
 - [Backlog] `required` implícito do MVC em DTOs com `string` não anulável responde "Valor inválido." antes do FluentValidation (ex.: `POST /cities` sem `name`) — avaliar `SuppressImplicitRequiredAttributeForNonNullableReferenceTypes`
+- [Backlog] Aviso de cold start só no `SignIn`: o `SignUp` e quem já tem sessão abrindo `/p` não veem "Acordando o servidor…" e ficam no loading até o Gateway acordar

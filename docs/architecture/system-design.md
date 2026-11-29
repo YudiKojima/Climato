@@ -22,21 +22,24 @@ flowchart LR
 
 `docker compose up` sobe os cinco containers; Provider, Postgres e Redis não expõem porta no host.
 
-### Arquitetura-alvo (fim da Fase 08)
+### Demo publicada (Render + Neon)
 
 ```mermaid
 flowchart LR
-    web["web (nginx)<br/>React + AntD"] -- "HTTPS + JWT" --> gw
-    subgraph Gateway["Climato.Gateway (BFF)"]
-        gw["API<br/>auth · cidades · favoritos"] --> db[(PostgreSQL)]
+    user(["Visitante"]) --> cf["Cloudflare<br/>(borda do Render)"]
+    cf --> web["climato-web<br/>Static Site"]
+    cf -- "HTTPS + JWT<br/>CF-Connecting-IP" --> gw
+    subgraph Render["Render free (Ohio)"]
+        gw["climato-gateway<br/>Docker · BFF<br/>rate limit · CORS"]
+        pv["climato-provider<br/>Docker · cache em memória"]
     end
-    gw -- "HTTP + resiliência<br/>X-Correlation-ID" --> pv
-    subgraph Provider["Climato.Provider"]
-        pv["API<br/>clima · previsão · geocoding"] --> cache[(Redis)]
-    end
+    gw -- "HTTPS + X-Internal-Key<br/>traceparent" --> pv
+    gw --> db[("Neon<br/>PostgreSQL (us-east-2)")]
     pv -- "resiliência" --> ow["OpenWeather"]
     pv -- "opcional" --> px["Pexels"]
 ```
+
+Descrita no [`render.yaml`](../../render.yaml) e decidida no [ADR 0007](decisions/0007-deploy-render-neon.md). Sem rede privada no plano gratuito: o Provider tem URL pública e só responde com a chave interna. Os serviços dormem após 15 min sem tráfego; o login acorda o Gateway e o Gateway acorda o Provider. Deploy automático no `master` depois do CI verde. Operação no [runbook](../runbook.md#9-deploy-render).
 
 ## Responsabilidades
 

@@ -1,13 +1,13 @@
 # Roteiro de testes — Climato
 
-Roteiro **manual** que cobre tudo o que o Climato faz hoje (Fases 01 a 08a), com os passos de cada teste e o resultado esperado. Complementa os testes automatizados (seção 0): eles cobrem regras e lógica isoladas; este roteiro confere o sistema montado — telas, API, integração entre serviços, infraestrutura.
+Roteiro **manual** que cobre tudo o que o Climato faz hoje (Fases 01 a 08, incluindo a demo publicada), com os passos de cada teste e o resultado esperado. Complementa os testes automatizados (seção 0): eles cobrem regras e lógica isoladas; este roteiro confere o sistema montado — telas, API, integração entre serviços, infraestrutura.
 
 **Quando usar**
 - Antes de fechar uma fase ou abrir um PR que mexe em comportamento visível: rodar as seções afetadas.
 - Antes de publicar a demo (Fase 08b) e depois de cada deploy: rodar o **roteiro rápido** (seção R).
 - Mudou um comportamento ou entrou funcionalidade nova → atualizar o caso aqui no mesmo PR.
 
-**Como ler:** cada caso tem um ID (`AUT-03`), passos numerados e o resultado esperado (**→**). Casos marcados com 🖥️ são pela tela; 🔌 pela API (curl); 🐳 precisam do compose.
+**Como ler:** cada caso tem um ID (`AUT-03`), passos numerados e o resultado esperado (**→**). Casos marcados com 🖥️ são pela tela; 🔌 pela API (curl); 🐳 precisam do compose; 📱 precisam de um segundo aparelho em outra rede.
 
 ---
 
@@ -408,6 +408,38 @@ Para depois de um deploy ou antes de uma demonstração — ~5 minutos, só pela
 
 ---
 
-## Deploy (Fase 08b)
+## 14. Deploy (demo publicada)
 
-Casos da demo publicada (cold start, chave interna Gateway → Provider, IP real atrás do proxy, CORS do domínio publicado) entram aqui junto com a Fase 08b.
+URLs: web `https://climato-web-2p5g.onrender.com`, Gateway `https://climato-gateway-2p5g.onrender.com`, Provider `https://climato-provider-2p5g.onrender.com`. Use `API=https://climato-gateway-2p5g.onrender.com` nos atalhos (sem `-k`). Depois de cada deploy, rode também o roteiro rápido (seção R) na URL do web.
+
+**DEP-01 — Serviços no ar** 🔌
+1. `curl -s $API/health/ready -w " -> %{http_code}\n"`.
+- **→** `Healthy` 200 (Neon e Provider respondendo). Primeira chamada depois de um sono pode levar até ~1 min.
+
+**DEP-02 — Provider só aceita o Gateway** 🔌
+1. `curl -s "https://climato-provider-2p5g.onrender.com/weathers?cityName=Lima" -w " -> %{http_code}\n"`.
+2. `curl -s https://climato-provider-2p5g.onrender.com/health/live -w " -> %{http_code}\n"`.
+- **→** 401 "Chave interna inválida." no clima; 200 no health.
+
+**DEP-03 — Rate limit pelo IP real** 🔌📱
+1. LIM-01 contra `$API` (11 logins seguidos).
+2. Logo depois, entrar na demo pelo celular em outra rede (4G).
+- **→** 10× 401 e o 11º 429; o celular entra normalmente (outro IP, outro limite). Se nenhum 429 aparecer, o Gateway não está lendo o `CF-Connecting-IP` (runbook, seção Deploy).
+
+**DEP-04 — CORS do domínio publicado** 🔌
+1. `curl -s -i -X OPTIONS $API/cities -H "Origin: https://climato-web-2p5g.onrender.com" -H "Access-Control-Request-Method: GET" | grep -i access-control-allow-origin`.
+2. O mesmo com `Origin: https://malicioso.example`.
+- **→** o primeiro devolve a origem do web; o segundo, nada.
+
+**DEP-05 — Web aponta para o Gateway certo** 🖥️
+1. Abrir o web, DevTools → Rede, entrar como demonstração.
+- **→** chamadas vão para `climato-gateway-2p5g.onrender.com`; rotas diretas (`/p/favorites`) abrem sem 404 (rewrite do Static Site).
+
+**DEP-06 — Foto da Pexels** 🔌
+1. Com o token da demo, `GET $API/weathers/{cidade ainda não consultada}` com `-w "%{time_total}s"`; repetir com outra cidade.
+- **→** `imageUrl` preenchida; a primeira consulta pode levar alguns segundos (handshake lento Render → Pexels), as seguintes < 1 s. Sem foto em todas → log "Falha ao buscar a imagem de … no Pexels" no Provider (runbook).
+
+**DEP-07 — Cold start** 🖥️
+1. Deixar a demo sem nenhum acesso por mais de 15 min.
+2. Abrir `/signin`.
+- **→** em ~3 s aparece "Acordando o servidor… pode levar até um minuto."; o aviso some quando o Gateway responde; entrar como demonstração funciona e a primeira consulta de clima responde (o Gateway acordou o Provider ao subir).

@@ -18,10 +18,11 @@ Ao tomar uma decisão que afeta mais de um arquivo ou que alguém poderia questi
 |---|---|---|
 | [0001](0001-evolucao-incremental-dois-servicos.md) | Evoluir incrementalmente mantendo dois serviços com HTTP síncrono | Aceito |
 | [0002](0002-frontend-ant-design-modernizado.md) | Manter Ant Design e JavaScript no frontend, com tema próprio | Aceito |
-| [0003](0003-deploy-gratuito.md) | Docker Compose local + deploy público em camadas gratuitas | Aceito |
+| [0003](0003-deploy-gratuito.md) | Docker Compose local + deploy público em camadas gratuitas | Substituído por 0007 |
 | [0004](0004-dotnet-10.md) | Migrar de .NET 8 para .NET 10 | Aceito |
 | [0005](0005-mapster.md) | Mapster no lugar do AutoMapper | Aceito |
 | [0006](0006-jwt-localstorage-sem-refresh.md) | JWT no localStorage, sem refresh token | Aceito |
+| [0007](0007-deploy-render-neon.md) | Demo pública no Render free + Neon | Aceito |
 
 ## Template
 
