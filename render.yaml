@@ -57,6 +57,8 @@ services:
         value: "true"
       - key: ForwardedHeaders__Enabled
         value: "true"
+      - key: ForwardedHeaders__ForwardedForHeaderName
+        value: CF-Connecting-IP
 
   - type: web
     name: climato-web
