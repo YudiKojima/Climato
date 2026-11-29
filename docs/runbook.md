@@ -140,6 +140,7 @@ O primeiro roda os testes unitários de `tests/` (sem banco, Docker ou chaves); 
 | Busca mostra "Serviço de clima indisponível" | Provider fora do ar, chave da OpenWeather inválida ou cota estourada — ver o log do Provider e `https://localhost:7001/health/ready` |
 | Warning `Falha ao ler o cache de clima` no log do Provider | Redis configurado mas fora do ar — subir o container ou remover `ConnectionStrings:Redis` |
 | `ERR_CERT_AUTHORITY_INVALID` no navegador | `dotnet dev-certs https --trust` e abrir `https://localhost:7001/scalar` uma vez |
+| Render: `28P01: password authentication failed` no Gateway | Senha errada ou antiga em `ConnectionStrings__Climato` — copiar a senha atual do Neon (Roles), salvar a variável no Render e redeployar |
 | `fail: Microsoft.EntityFrameworkCore.Database.Connection` no primeiro startup | Esperado: o banco `climato` ainda não existe; o Gateway o cria e aplica as migrations logo em seguida |
 | `The SSL connection could not be established` no log do Gateway | Certificado de desenvolvimento não confiável — `dotnet dev-certs https --trust` (seção Pré-requisitos) |
 
@@ -157,8 +158,8 @@ A demo pública roda no plano gratuito do **Render** (Gateway e Provider em Dock
 
 **Primeira publicação (uma vez):**
 
-1. **Neon:** criar conta e um projeto na região **AWS us-west-2 (Oregon)**, a mesma dos serviços. Em *Connect*, desligar *Connection pooling* (as migrations precisam da conexão direta, sem `-pooler` no host) e copiar a URI, no formato `postgresql://USUARIO:SENHA@HOST/BANCO?sslmode=require`.
-2. Converter a URI para o formato do Npgsql: `Host=HOST;Database=BANCO;Username=USUARIO;Password=SENHA;SSL Mode=Require`.
+1. **Neon:** criar conta e um projeto na região **AWS us-east-2 (Ohio)**, a mesma dos serviços (`region: ohio` no `render.yaml`). Em *Connect*, desligar *Connection pooling* (as migrations precisam da conexão direta, sem `-pooler` no host) e copiar a URI, no formato `postgresql://USUARIO:SENHA@HOST/BANCO?sslmode=require`.
+2. Converter a URI para o formato do Npgsql: `Host=HOST;Database=BANCO;Username=USUARIO;Password=SENHA;SSL Mode=Require;GSS Encryption Mode=Disable`. O `GSS Encryption Mode=Disable` evita que o Npgsql tente Kerberos (a imagem `aspnet` não tem `libgssapi_krb5`, e a tentativa gera o erro "Cannot load library libgssapi_krb5.so.2"); a senha é a do usuário no Neon (depois de um *Reset password*, atualizar a variável no Render).
 3. **Render:** criar conta com o GitHub → *New → Blueprint* → repositório `YudiKojima/Climato`, branch `master`.
 4. Preencher as variáveis marcadas como `sync: false`: `ConnectionStrings__Climato` (passo 2) no `climato-gateway`; `OpenWeather__ApiKey` e `Pexels__ApiKey` no `climato-provider`. `Jwt__SecretKey` e a chave interna (`InternalApi__Key` → `Provider__ApiKey`) são geradas pelo Render. *Apply*.
 5. Conferir as URLs que o Render deu (`https://climato-*.onrender.com`). Se algum nome já estiver em uso e a URL tiver sufixo, corrigir no `render.yaml` as três referências (`Provider__BaseUrl`, `Cors__AllowedOrigins__0`, `VITE_API_URL`) e fazer merge no `master`.
