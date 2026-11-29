@@ -645,7 +645,7 @@ Run: `npm --prefix web test`, `npm --prefix web run lint` → verdes.
 - Create: `render.yaml`
 - Modify: `docs/runbook.md` (seção "Deploy (Render)"), `docs/architecture/backend.md`, `docs/architecture/frontend.md`, `docs/architecture/review-checklist.md` (se surgir regra nova), este plano
 
-- [ ] **Step 1: `render.yaml`**
+- [x] **Step 1: `render.yaml`**
 
 ```yaml
 services:
@@ -724,10 +724,10 @@ services:
 
 (As URLs `*.onrender.com` dependem de os nomes estarem livres; se o Render acrescentar sufixo, a Task 5 corrige as três URLs e commita. O Neon fica na mesma região: AWS `us-west-2`.)
 
-- [ ] **Step 2: `runbook.md` — seção "Deploy (Render)"**: contas (Render com login do GitHub, Neon), criação do projeto Neon em `us-west-2`, conversão da connection string do Neon (URI `postgresql://user:senha@host/db?sslmode=require`) para o formato Npgsql (`Host=...;Database=...;Username=...;Password=...;SSL Mode=Require`, endpoint **direto**, sem `-pooler`, por causa das migrations), New → Blueprint, variáveis `sync: false` a preencher, limites do plano grátis (sono após 15 min, 750 h/mês, cold start), como ver logs e redeployar, onde fica cada URL.
-- [ ] **Step 3: `backend.md`** — `ForwardedHeaders` (quando ligar, por que `ForwardLimit = 1` e listas vazias), chave interna (`X-Internal-Key`, `/health` livre, desligada sem configuração), `ProviderWarmup`. **`frontend.md`** — aviso de cold start no login (`useServerWarmup`).
-- [ ] **Step 4: Verificação completa** — os comandos da seção Verificação do `CLAUDE.md` (`docker compose build` com `.env` temporário de build, apagado em seguida).
-- [ ] **Step 5: `/revisar-padrao`, commit e PR 1**
+- [x] **Step 2: `runbook.md` — seção "Deploy (Render)"**: contas (Render com login do GitHub, Neon), criação do projeto Neon em `us-west-2`, conversão da connection string do Neon (URI `postgresql://user:senha@host/db?sslmode=require`) para o formato Npgsql (`Host=...;Database=...;Username=...;Password=...;SSL Mode=Require`, endpoint **direto**, sem `-pooler`, por causa das migrations), New → Blueprint, variáveis `sync: false` a preencher, limites do plano grátis (sono após 15 min, 750 h/mês, cold start), como ver logs e redeployar, onde fica cada URL.
+- [x] **Step 3: `backend.md`** — `ForwardedHeaders` (quando ligar, por que `ForwardLimit = 1` e listas vazias), chave interna (`X-Internal-Key`, `/health` livre, desligada sem configuração), `ProviderWarmup`. **`frontend.md`** — aviso de cold start no login (`useServerWarmup`).
+- [x] **Step 4: Verificação completa** — os comandos da seção Verificação do `CLAUDE.md` (`docker compose build` com `.env` temporário de build, apagado em seguida).
+- [x] **Step 5: `/revisar-padrao`, commit e PR 1**
 
 ```bash
 git add render.yaml docs

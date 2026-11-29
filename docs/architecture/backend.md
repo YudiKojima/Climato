@@ -140,7 +140,12 @@ API ──▶ Application ──▶ Domain
 - Rate limiter nativo do ASP.NET Core (`AddGatewayRateLimiting`, `Api/RateLimiting/`), `app.UseRateLimiter()` depois do `UseAuthorization` (a política `api` precisa das claims).
 - Janela fixa, sem fila: política `auth` por IP (`AuthPermitLimit`, padrão 10/min) e política `api` por usuário (claim `sub`; usuário de demonstração, `sub` + IP, para um visitante não esgotar o limite dos outros; sem usuário, IP — `ApiPermitLimit`, padrão 120/min, folga para a Home, que faz uma chamada por card). Limites em `RateLimiting:*` (`RateLimitingOptions`, validadas no startup).
 - Todo controller tem `[EnableRateLimiting]`; health checks ficam fora.
-- O IP é o `RemoteIpAddress`: atrás do proxy da hospedagem é preciso `ForwardedHeaders` (Fase 08b), senão todos os visitantes dividem o mesmo limite.
+- O IP é o `RemoteIpAddress`. Atrás do proxy do Render o Gateway liga `ForwardedHeaders` (ver [Borda e deploy](#borda-e-deploy)); sem isso todos os visitantes dividiriam o mesmo limite.
+
+### Borda e deploy
+- **`ForwardedHeaders` (Gateway):** ligado por `ForwardedHeaders:Enabled` (só no Render). `ForwardedHeadersSetup` aceita `X-Forwarded-For` e `X-Forwarded-Proto` com `ForwardLimit = 1` e listas de proxies/redes vazias (o proxy do Render não tem IP fixo): vale a entrada mais à direita, a que o proxy acrescenta; um IP forjado pelo cliente fica à esquerda e é ignorado. Primeiro middleware do pipeline, antes do log e do rate limiter. Sem proxy na frente, nunca ligar (o cliente escolheria o IP).
+- **Chave interna (Gateway → Provider):** no Render os serviços se falam pela URL pública. Com `InternalApi:Key` configurada, o Provider (`InternalApiKeyMiddleware`) exige o header `X-Internal-Key` em tudo menos `/health/*` e responde 401 `ProblemDetails` (comparação em tempo constante); o Gateway envia `Provider:ApiKey` no client tipado e no do health check (`ProviderHttpClientSetup`). Vazia = desligada (desenvolvimento e compose sem `INTERNAL_API_KEY`); mínimo de 32 caracteres quando configurada.
+- **Aquecimento:** `ProviderWarmup` (`BackgroundService` na Api do Gateway) chama `health/live` do Provider na subida, até 6 tentativas a cada 15 s, só com log (`Information` no sucesso, `Warning` se desistir); nunca derruba a subida. Junto com o ping do login no web, faz o Provider acordar enquanto o visitante entra.
 
 ### Testes
 - **TDD é regra a partir da Fase 04:** regra, AppService, entidade ou endpoint novo/alterado nasce com teste em `tests/` (BE-18); correção de bug começa com um teste que reproduz o bug.
@@ -151,6 +156,7 @@ API ──▶ Application ──▶ Domain
 
 ### Configuração e segredos
 - `appsettings.json` versionado **sem segredos**; valores locais em `appsettings.Development.json` (ignorado) ou `dotnet user-secrets`; em container, variáveis de ambiente (`OpenWeather__ApiKey`).
+- Demo publicada: variáveis do Render no [`render.yaml`](../../render.yaml); segredo só como `sync: false` (preenchido no painel), `generateValue: true` ou `fromService`, nunca com `value:`.
 - Seções tipadas com `IOptions<T>` e `ValidateOnStart()` para chaves obrigatórias.
 - Containers: imagens multi-stage (`sdk:10.0` → `aspnet:10.0`, usuário não-root), HTTP na porta 8080, `ASPNETCORE_ENVIRONMENT=Production`; configuração só por variáveis de ambiente (`docker-compose.yml` lê do `.env`, que não é versionado).
 

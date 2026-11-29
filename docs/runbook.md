@@ -25,6 +25,7 @@ Provider, Postgres e Redis ficam só na rede interna do compose. As APIs rodam e
 - A URL do Gateway fica fixada no build do web: mudou a porta 5001, troque também o `VITE_API_URL` no `docker-compose.yml` e rode `docker compose build web`.
 - **Logs e traces:** `docker compose logs -f gateway provider` mostra uma linha JSON por evento; `@tr` é o TraceId, o mesmo do header `X-Correlation-ID` da resposta do Gateway e do `traceId` dos erros. Para ver os traces, descomente `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4317` no `.env` e rode `docker compose --profile observability up --build`; busque o TraceId em `http://localhost:16686`.
 - Porta 8080 ocupada: troque o mapeamento do `web` no `docker-compose.yml` e a origem em `Cors__AllowedOrigins__0`.
+- **Chave interna:** `INTERNAL_API_KEY` no `.env` (≥ 32 caracteres) liga a chave entre Gateway e Provider no compose, como no Render; vazia, fica desligada.
 - **Demonstração:** o compose liga `Demo__Enabled` no Gateway e o build arg `VITE_DEMO_ENABLED` do web; o botão "Entrar como demonstração" aparece no login. Para desligar, troque os dois para `"false"` e rode `docker compose build web`.
 
 ## Pré-requisitos (`dotnet run`)
@@ -149,3 +150,31 @@ Comandos na seção [Verificação do CLAUDE.md](../CLAUDE.md#verificação). Pa
 ## 8. CI e proteção do `master`
 
 O workflow `.github/workflows/ci.yml` roda em todo PR e push no `master`: **Backend (.NET)** (build + testes), **Web** (lint + testes + build) e **Imagens Docker** (`docker compose build`). Para impedir merge com CI ❌ (regra do `CLAUDE.md`), o dono do repositório ativa uma vez no GitHub: *Settings → Branches → Add branch ruleset* (ou *Branch protection rule*) para `master` → *Require status checks to pass* → marcar os três jobs.
+
+## 9. Deploy (Render)
+
+A demo pública roda no plano gratuito do **Render** (Gateway e Provider em Docker, web como Static Site) com o Postgres no **Neon**. Tudo está descrito no [`render.yaml`](../render.yaml) (Blueprint); nenhum segredo fica no repositório. Decisão: [`deploy-design.md`](features/08-vitrine-deploy/deploy-design.md).
+
+**Primeira publicação (uma vez):**
+
+1. **Neon:** criar conta e um projeto na região **AWS us-west-2 (Oregon)**, a mesma dos serviços. Em *Connect*, desligar *Connection pooling* (as migrations precisam da conexão direta, sem `-pooler` no host) e copiar a URI, no formato `postgresql://USUARIO:SENHA@HOST/BANCO?sslmode=require`.
+2. Converter a URI para o formato do Npgsql: `Host=HOST;Database=BANCO;Username=USUARIO;Password=SENHA;SSL Mode=Require`.
+3. **Render:** criar conta com o GitHub → *New → Blueprint* → repositório `YudiKojima/Climato`, branch `master`.
+4. Preencher as variáveis marcadas como `sync: false`: `ConnectionStrings__Climato` (passo 2) no `climato-gateway`; `OpenWeather__ApiKey` e `Pexels__ApiKey` no `climato-provider`. `Jwt__SecretKey` e a chave interna (`InternalApi__Key` → `Provider__ApiKey`) são geradas pelo Render. *Apply*.
+5. Conferir as URLs que o Render deu (`https://climato-*.onrender.com`). Se algum nome já estiver em uso e a URL tiver sufixo, corrigir no `render.yaml` as três referências (`Provider__BaseUrl`, `Cors__AllowedOrigins__0`, `VITE_API_URL`) e fazer merge no `master`.
+6. Rodar o roteiro rápido e a seção "Deploy" do [roteiro de testes](roteiro-de-testes.md).
+
+**Dia a dia:**
+
+- Deploy automático a cada merge no `master`, **só depois do CI verde** (`autoDeployTrigger: checksPass`). Deploy manual: painel do serviço → *Manual Deploy*.
+- Logs: painel do serviço → *Logs* (JSON, com `@tr` = correlation ID).
+- Trocar um segredo: *Environment* do serviço → salvar → o Render redeploya.
+- Migrations rodam na subida do Gateway (`Database__MigrateOnStartup=true`).
+
+**Limites do plano gratuito:**
+
+- Cada serviço dorme depois de **15 min sem tráfego** e leva até ~1 min para acordar. O login avisa "Acordando o servidor…" e o Gateway acorda o Provider ao subir.
+- **750 horas/mês** somadas entre os serviços web: não manter os dois acordados com ping externo.
+- Sem rede privada: o Gateway chama o Provider pela URL pública com o header `X-Internal-Key`; chamada direta ao Provider sem a chave → 401.
+- O cache do Provider é em memória (sem Redis) e se perde quando o serviço dorme.
+- Neon free: 100 horas de computação e 1 GB por projeto; o banco também suspende e acorda sozinho.

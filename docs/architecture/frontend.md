@@ -17,7 +17,7 @@ web/src/
 ├── layouts/         ← AppLayout (header, conteúdo, footer), AuthLayout (tela dividida)
 ├── pages/           ← páginas finas: compõem componentes e chamam hooks
 ├── components/      ← reutilizáveis, cada um com seu .module.css quando precisar
-├── hooks/           ← useAsync, useCities, useFavorites, useWeather, useForecast, useCitySearch, useApiFeedback
+├── hooks/           ← useAsync, useCities, useFavorites, useWeather, useForecast, useCitySearch, useApiFeedback, useServerWarmup
 ├── services/        ← client.js (axios) + auth.js, cities.js, weather.js, locations.js, errors.js, session.js
 ├── theme/           ← tokens.js (claro/escuro), ThemeProvider/ThemeContext, themeStorage.js
 ├── utils/           ← funções puras (formatTime, formatWeekday, weatherIconUrl)
@@ -51,6 +51,7 @@ Proteção de rota **só** no router — páginas não redirecionam por estado d
 - Histórico: consultar o clima não grava nada. O detalhe (`WeatherDetails`) registra a cidade com `addCity(weather.city)` (`POST /cities`) quando o clima carrega; falha no registro só avisa por `useApiFeedback`, sem derrubar a tela.
 - Cards da Home pedem o clima sem foto: `useWeather(nome, { image: false })` → `GET /weathers/{nome}?image=false` (poupa a cota da Pexels). Só o detalhe usa a foto.
 - Usuário de demonstração: com `VITE_DEMO_ENABLED=true` o `SignIn` mostra "Entrar como demonstração" (`loginAsDemo()` → `POST /auth/demo`, mesmo fluxo de sessão do login). Na imagem Docker vem por `--build-arg`, como o `VITE_API_URL`.
+- Cold start: o `SignIn` chama `useServerWarmup()`, que faz `pingServer()` (`GET /health/live`) ao abrir e, se o Gateway não responder em 3 s, mostra o `Alert` "Acordando o servidor… pode levar até um minuto."; o aviso some quando o ping responde ou falha, e nunca bloqueia o formulário.
 - 429 (limite de requisições) é erro de negócio: `useApiFeedback` mostra o `title` em `message.error`.
 
 ## Tema e estilo
