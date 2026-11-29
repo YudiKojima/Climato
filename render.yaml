@@ -7,7 +7,7 @@ services:
     name: climato-provider
     runtime: docker
     plan: free
-    region: oregon
+    region: ohio
     dockerfilePath: ./src/Provider/Climato.Provider.Api/Dockerfile
     dockerContext: .
     healthCheckPath: /health/live
@@ -28,7 +28,7 @@ services:
     name: climato-gateway
     runtime: docker
     plan: free
-    region: oregon
+    region: ohio
     dockerfilePath: ./src/Gateway/Climato.Gateway.Api/Dockerfile
     dockerContext: .
     healthCheckPath: /health/live

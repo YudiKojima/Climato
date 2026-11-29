@@ -157,7 +157,7 @@ A demo pública roda no plano gratuito do **Render** (Gateway e Provider em Dock
 
 **Primeira publicação (uma vez):**
 
-1. **Neon:** criar conta e um projeto na região **AWS us-west-2 (Oregon)**, a mesma dos serviços. Em *Connect*, desligar *Connection pooling* (as migrations precisam da conexão direta, sem `-pooler` no host) e copiar a URI, no formato `postgresql://USUARIO:SENHA@HOST/BANCO?sslmode=require`.
+1. **Neon:** criar conta e um projeto na região **AWS us-east-2 (Ohio)**, a mesma dos serviços (`region: ohio` no `render.yaml`). Em *Connect*, desligar *Connection pooling* (as migrations precisam da conexão direta, sem `-pooler` no host) e copiar a URI, no formato `postgresql://USUARIO:SENHA@HOST/BANCO?sslmode=require`.
 2. Converter a URI para o formato do Npgsql: `Host=HOST;Database=BANCO;Username=USUARIO;Password=SENHA;SSL Mode=Require`.
 3. **Render:** criar conta com o GitHub → *New → Blueprint* → repositório `YudiKojima/Climato`, branch `master`.
 4. Preencher as variáveis marcadas como `sync: false`: `ConnectionStrings__Climato` (passo 2) no `climato-gateway`; `OpenWeather__ApiKey` e `Pexels__ApiKey` no `climato-provider`. `Jwt__SecretKey` e a chave interna (`InternalApi__Key` → `Provider__ApiKey`) são geradas pelo Render. *Apply*.
