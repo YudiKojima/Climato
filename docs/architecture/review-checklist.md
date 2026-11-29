@@ -47,6 +47,7 @@ Fonte das regras aplicadas pela skill `/revisar-padrao`. Cobre o que exige **jul
 | BE-30 | 🟡 | 06 | Log fora do `ILogger<T>` | `Console.WriteLine`, `Debug.WriteLine` ou `Log.Logger` estático em código de aplicação | [Observabilidade](backend.md#observabilidade) |
 | BE-31 | 🔴 | 08 | GET com efeito colateral | Action `[HttpGet]` (ou AppService chamado só por ela) que cria, altera ou remove dado | [Controllers](backend.md#controllers) |
 | BE-32 | 🔴 | 08 | Rota sem rate limit | Controller do Gateway sem `[EnableRateLimiting]` (health checks ficam fora) | [Rate limiting](backend.md#rate-limiting-gateway) |
+| BE-33 | 🔴 | 08 | Segredo com valor no `render.yaml` | Chave, senha ou connection string com `value:` em vez de `sync: false`, `generateValue` ou `fromService` | [Configuração e segredos](backend.md#configuração-e-segredos) |
 
 ## Frontend
 

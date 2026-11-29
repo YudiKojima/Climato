@@ -1,4 +1,5 @@
 using Climato.Provider.Api.Errors;
+using Climato.Provider.Api.Security;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Climato.Provider.Api;
@@ -13,6 +14,11 @@ public static class DependencyInjection
         services.AddOpenApi();
         services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsTraceId.Apply);
         services.AddExceptionHandler<GlobalExceptionHandler>();
+        services.AddOptions<InternalApiOptions>()
+            .BindConfiguration(InternalApiOptions.SectionName)
+            .Validate(options => string.IsNullOrEmpty(options.Key) || options.Key.Length >= 32,
+                "InternalApi:Key deve ter pelo menos 32 caracteres.")
+            .ValidateOnStart();
         var healthChecks = services.AddHealthChecks();
         var redisConnectionString = configuration.GetConnectionString("Redis");
 

@@ -1,0 +1,76 @@
+# Blueprint da demo pública (Render free + Neon). Passo a passo em docs/runbook.md, seção "Deploy (Render)".
+# As três URLs *.onrender.com (Provider__BaseUrl, Cors__AllowedOrigins__0, VITE_API_URL) supõem que os nomes dos
+# serviços estavam livres no Render; se a URL real tiver sufixo, corrigir as três.
+
+services:
+  - type: web
+    name: climato-provider
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./src/Provider/Climato.Provider.Api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/live
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: InternalApi__Key
+        generateValue: true
+      - key: OpenWeather__ApiKey
+        sync: false
+      - key: Pexels__ApiKey
+        sync: false
+
+  - type: web
+    name: climato-gateway
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./src/Gateway/Climato.Gateway.Api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/live
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__Climato
+        sync: false
+      - key: Jwt__SecretKey
+        generateValue: true
+      - key: Provider__BaseUrl
+        value: https://climato-provider.onrender.com/
+      - key: Provider__ApiKey
+        fromService:
+          type: web
+          name: climato-provider
+          envVarKey: InternalApi__Key
+      - key: Cors__AllowedOrigins__0
+        value: https://climato-web.onrender.com
+      - key: Database__MigrateOnStartup
+        value: "true"
+      - key: Demo__Enabled
+        value: "true"
+      - key: ForwardedHeaders__Enabled
+        value: "true"
+
+  - type: web
+    name: climato-web
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: checksPass
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://climato-gateway.onrender.com
+      - key: VITE_DEMO_ENABLED
+        value: "true"

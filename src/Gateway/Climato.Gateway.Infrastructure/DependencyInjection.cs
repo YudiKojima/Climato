@@ -36,6 +36,8 @@ public static class DependencyInjection
         services.AddOptions<ProviderOptions>()
             .BindConfiguration(ProviderOptions.SectionName)
             .ValidateDataAnnotations()
+            .Validate(options => string.IsNullOrEmpty(options.ApiKey) || options.ApiKey.Length >= 32,
+                "Provider:ApiKey deve ter pelo menos 32 caracteres.")
             .ValidateOnStart();
 
         services.AddOptions<JwtOptions>()
@@ -97,7 +99,6 @@ public static class DependencyInjection
 
     private static void ConfigureProviderClient(IServiceProvider serviceProvider, HttpClient client)
     {
-        var options = serviceProvider.GetRequiredService<IOptions<ProviderOptions>>().Value;
-        client.BaseAddress = new Uri(options.BaseUrl);
+        ProviderHttpClientSetup.Configure(client, serviceProvider.GetRequiredService<IOptions<ProviderOptions>>().Value);
     }
 }

@@ -1,9 +1,11 @@
 using System.Text;
+using Climato.Gateway.Api.Edge;
 using Climato.Gateway.Api.Errors;
 using Climato.Gateway.Api.Filters;
 using Climato.Gateway.Api.Observability;
 using Climato.Gateway.Api.OpenApi;
 using Climato.Gateway.Api.RateLimiting;
+using Climato.Gateway.Api.Startup;
 using Climato.Gateway.Application.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
@@ -74,7 +76,10 @@ public static class DependencyInjection
             });
 
         services.AddAuthorization();
+        services.AddHostedService<ProviderWarmup>();
         services.AddGatewayRateLimiting();
+        services.Configure<ForwardedHeadersOptions>(options =>
+            ForwardedHeadersSetup.Configure(options, configuration.GetValue(ForwardedHeadersSetup.ForwardLimitKey, 1)));
 
         return services;
     }

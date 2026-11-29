@@ -1,5 +1,6 @@
 using Climato.Provider.Api;
 using Climato.Provider.Api.Observability;
+using Climato.Provider.Api.Security;
 using Climato.Provider.Application;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Scalar.AspNetCore;
@@ -24,6 +25,7 @@ app.UseSerilogRequestLogging(options => options.GetLevel = RequestLogLevel.Get);
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseHttpsRedirection();
+app.UseMiddleware<InternalApiKeyMiddleware>();
 
 app.MapControllers();
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });

@@ -36,6 +36,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       OpenWeather__ApiKey: ${OPENWEATHER_API_KEY:?Defina OPENWEATHER_API_KEY no .env (ver .env.example)}
+      InternalApi__Key: ${INTERNAL_API_KEY:-}
       Pexels__ApiKey: ${PEXELS_API_KEY:?Defina PEXELS_API_KEY no .env (ver .env.example)}
       ConnectionStrings__Redis: redis:6379,abortConnect=false,connectTimeout=1000
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
@@ -52,6 +53,7 @@ services:
       ConnectionStrings__Climato: Host=postgres;Port=5432;Database=climato;Username=postgres;Password=${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env (ver .env.example)}
       Jwt__SecretKey: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no .env (ver .env.example)}
       Provider__BaseUrl: http://provider:8080/
+      Provider__ApiKey: ${INTERNAL_API_KEY:-}
       Cors__AllowedOrigins__0: http://localhost:8080
       Database__MigrateOnStartup: "true"
       Demo__Enabled: "true"

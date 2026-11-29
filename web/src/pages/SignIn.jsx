@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Button, Form, Input, Typography } from "antd";
+import { Alert, Button, Form, Input, Typography } from "antd";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../app/AuthContext";
 import useApiFeedback from "../hooks/useApiFeedback";
+import useServerWarmup from "../hooks/useServerWarmup";
 import { login, loginAsDemo } from "../services/auth";
 import styles from "./Auth.module.css";
 
@@ -14,6 +15,7 @@ export default function SignIn() {
   const notifyError = useApiFeedback();
   const [isLoading, setIsLoading] = useState(false);
   const [isDemoLoading, setIsDemoLoading] = useState(false);
+  const isWaking = useServerWarmup();
 
   const handleSubmit = async (values) => {
     setIsLoading(true);
@@ -47,6 +49,10 @@ export default function SignIn() {
           Entre para ver o clima das suas cidades.
         </Typography.Text>
       </div>
+
+      {isWaking && (
+        <Alert type="info" showIcon message="Acordando o servidor… pode levar até um minuto." />
+      )}
 
       <Form
         layout="vertical"
