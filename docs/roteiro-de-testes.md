@@ -4,7 +4,7 @@ Roteiro **manual** que cobre tudo o que o Climato faz hoje (Fases 01 a 08, inclu
 
 **Quando usar**
 - Antes de fechar uma fase ou abrir um PR que mexe em comportamento visível: rodar as seções afetadas.
-- Antes de publicar a demo (Fase 08b) e depois de cada deploy: rodar o **roteiro rápido** (seção R).
+- Depois de cada deploy da demo: rodar o **roteiro rápido** (seção R) e a seção 14 (Deploy).
 - Mudou um comportamento ou entrou funcionalidade nova → atualizar o caso aqui no mesmo PR.
 
 **Como ler:** cada caso tem um ID (`AUT-03`), passos numerados e o resultado esperado (**→**). Casos marcados com 🖥️ são pela tela; 🔌 pela API (curl); 🐳 precisam do compose; 📱 precisam de um segundo aparelho em outra rede.

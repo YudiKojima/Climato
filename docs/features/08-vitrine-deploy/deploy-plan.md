@@ -742,16 +742,16 @@ PR 1 (Tasks 1–4) → CI verde → merge no `master` (o usuário). A Fase 08 **
 
 Feita junto com o usuário; nenhuma conta ou chave é criada ou digitada pela implementação.
 
-- [x] **Step 1 (usuário):** Neon — criar o projeto em AWS `us-west-2` e copiar a connection string **direta**.
+- [x] **Step 1 (usuário):** Neon — criar o projeto em AWS `us-west-2` (feito em `us-east-2`, ver notas de execução) e copiar a connection string **direta**.
 - [x] **Step 2 (usuário):** Render — New → Blueprint → repositório `YudiKojima/Climato`, branch `master` → preencher `ConnectionStrings__Climato` (formato Npgsql, runbook), `OpenWeather__ApiKey` e `Pexels__ApiKey` → Apply.
 - [x] **Step 3:** conferir as URLs que o Render deu aos três serviços; se diferirem das do `render.yaml`, corrigir as três (`Provider__BaseUrl`, `Cors__AllowedOrigins__0`, `VITE_API_URL`), commitar `Corrige as URLs do Render no Blueprint` e redeployar.
 - [x] **Step 4: Conferência** (registrar resultados nas notas de execução):
-  - `curl https://climato-gateway.onrender.com/health/ready` → 200 `Healthy`.
-  - `curl "https://climato-provider.onrender.com/weathers?cityName=Lima"` → 401 "Chave interna inválida.".
+  - `curl https://climato-gateway-2p5g.onrender.com/health/ready` → 200 `Healthy`.
+  - `curl "https://climato-provider-2p5g.onrender.com/weathers?cityName=Lima"` → 401 "Chave interna inválida.".
   - Roteiro rápido do [roteiro de testes](../../roteiro-de-testes.md#r-roteiro-rápido-smoke-test) na URL do web.
   - IP real: esgotar o LIM-01 (11 logins → 429) a partir desta máquina e, em seguida, logar de outra rede (ex.: celular no 4G). Se o celular também receber 429, a entrada mais à direita do `X-Forwarded-For` é um nó de borda do Render, não o cliente: ajustar `ForwardedHeaders__ForwardLimit` no painel (2, depois conferir de novo) e registrar o valor final nas notas e no `backend.md`.
   - Cold start: deixar tudo parado > 15 min, abrir o login → aviso "Acordando o servidor…", login funciona e a primeira consulta de clima responde.
-  - CORS: `curl -i -X OPTIONS https://climato-gateway.onrender.com/cities -H "Origin: https://malicioso.example" -H "Access-Control-Request-Method: GET"` sem `Access-Control-Allow-Origin`.
+  - CORS: `curl -i -X OPTIONS https://climato-gateway-2p5g.onrender.com/cities -H "Origin: https://malicioso.example" -H "Access-Control-Request-Method: GET"` sem `Access-Control-Allow-Origin`.
 
 ---
 

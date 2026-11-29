@@ -48,7 +48,7 @@ Detalhes em [`system-design.md`](docs/architecture/system-design.md) · deploy e
 | **Cache** | `IDistributedCache` (Redis ou memória) com chave normalizada e TTL por uso; cards da Home sem foto para poupar a cota da Pexels | [`backend.md` — Cache](docs/architecture/backend.md#cache-provider) |
 | **Erros** | `ProblemDetails` em português em todo erro, 400 sem mensagens internas do .NET, `X-Correlation-ID` = TraceId | [`backend.md` — Erros](docs/architecture/backend.md#erros) |
 | **Observabilidade** | Serilog em JSON, OpenTelemetry (ASP.NET Core, HttpClient, Npgsql) com Jaeger no compose, mesmo TraceId nos dois serviços | [`backend.md` — Observabilidade](docs/architecture/backend.md#observabilidade) |
-| **Testes** | TDD desde a Fase 04: ~145 testes unitários (.NET, xUnit v3 + NSubstitute + Shouldly) e ~56 no web (Vitest), mais um roteiro manual com ~75 casos | [roteiro de testes](docs/roteiro-de-testes.md) |
+| **Testes** | TDD desde a Fase 04: ~146 testes unitários (.NET, xUnit v3 + NSubstitute + Shouldly) e ~56 no web (Vitest), mais um roteiro manual com ~65 casos | [roteiro de testes](docs/roteiro-de-testes.md) |
 | **Containers e CI/CD** | Dockerfiles multi-stage, `docker compose` com 5 serviços, GitHub Actions em todo PR, deploy automático no Render só com CI verde | [runbook](docs/runbook.md) · [`render.yaml`](render.yaml) |
 | **Processo** | Cada fase com design, plano, revisão de padrões e code review; decisões em ADRs | [`project-overview.md`](docs/project-overview.md) · [ADRs](docs/architecture/decisions/) |
 
