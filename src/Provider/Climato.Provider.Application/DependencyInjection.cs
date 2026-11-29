@@ -3,6 +3,7 @@ using Climato.Provider.Application.Options;
 using Climato.Provider.Application.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
 
 namespace Climato.Provider.Application;
@@ -57,10 +58,12 @@ public static class DependencyInjection
                 client.BaseAddress = new Uri(options.BaseUrl);
                 client.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", options.ApiKey);
             })
-            .AddStandardResilienceHandler(options =>
+            .AddStandardResilienceHandler()
+            .Configure((options, serviceProvider) =>
             {
-                options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);
-                options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(5);
+                var pexels = serviceProvider.GetRequiredService<IOptions<PexelsOptions>>().Value;
+                options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(pexels.AttemptTimeoutSeconds);
+                options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(pexels.TotalTimeoutSeconds);
                 options.Retry.MaxRetryAttempts = 1;
             });
 

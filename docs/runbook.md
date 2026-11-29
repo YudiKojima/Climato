@@ -179,4 +179,5 @@ A demo pública roda no plano gratuito do **Render** (Gateway e Provider em Dock
 - `ForwardedHeaders__ForwardLimit` (padrão 1): quantos proxies do Render ficam na frente do Gateway. Se dois visitantes de redes diferentes dividirem o mesmo limite de login, aumentar (ver o roteiro de testes, seção Deploy).
 - Sem rede privada: o Gateway chama o Provider pela URL pública com o header `X-Internal-Key`; chamada direta ao Provider sem a chave → 401.
 - O cache do Provider é em memória (sem Redis) e se perde quando o serviço dorme.
+- A Pexels demora a responder ao handshake TLS vindo do Render (no local responde em < 1 s); por isso o `render.yaml` usa `Pexels__AttemptTimeoutSeconds=6` e `Pexels__TotalTimeoutSeconds=6` (uma tentativa de 6 s). Se mesmo assim a foto não vier (log "Falha ao buscar a imagem de … no Pexels"), a Pexels está recusando o IP do Render: o clima segue sem foto.
 - Neon free: 100 horas de computação e 1 GB por projeto; o banco também suspende e acorda sozinho.
